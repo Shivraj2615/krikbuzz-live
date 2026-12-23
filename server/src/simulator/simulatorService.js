@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 import Match from "../models/Match.js";
@@ -6,6 +7,60 @@ import Ball from "../models/Ball.js";
 import { generateBall } from "./ballGenerator.js";
 import { calculateScore } from "../services/scoringService.js";
 import { validateBall } from "../utils/ballUtils.js";
+
+import { broadcastBall } from "../websocket/wsServer.js";
+
+const MAX_LEGAL_BALLS = 120;
+
+// Creates a fresh innings object.
+const createInnings = (inningsNumber, battingTeam, bowlingTeam) => ({
+    inningsNumber,
+    battingTeam,
+    bowlingTeam,
+    runs: 0,
+    wickets: 0,
+    legalBalls: 0,
+});
+
+// Checks whether an innings has ended.
+const isInningsComplete = (innings) => {
+    return (
+        innings.wickets >= 10 ||
+        innings.legalBalls >= MAX_LEGAL_BALLS
+    );
+};
+
+// Advances to the next innings or resets the demo cycle.
+const advanceInningsIfComplete = (match) => {
+    const innings = match.innings[match.currentInnings - 1];
+
+    if (!innings || !isInningsComplete(innings)) {
+        return false;
+    }
+
+    if (match.currentInnings === 1) {
+        // Start Australia's second innings.
+        match.innings.push(
+            createInnings(2, match.teamB, match.teamA)
+        );
+
+        match.currentInnings = 2;
+
+        console.log("First innings completed. Second innings started.");
+    } else {
+        // Both innings completed. Start a fresh demo cycle.
+        match.innings = [
+            createInnings(1, match.teamA, match.teamB),
+        ];
+
+        match.currentInnings = 1;
+
+        console.log("Demo match cycle completed. Starting again.");
+    }
+
+    // Important: Do not reset match.lastSeq.
+    return true;
+};
 
 const simulateBall = async () => {
     const session = await mongoose.startSession();
@@ -23,11 +78,15 @@ const simulateBall = async () => {
                 throw new Error("Live demo match not found");
             }
 
+            // Handles an innings that was already complete
+            // before this simulator tick.
+            advanceInningsIfComplete(match);
+
             const inningsIndex = match.currentInnings - 1;
             const innings = match.innings[inningsIndex];
 
-            if (!innings || innings.wickets >= 10) {
-                throw new Error("Current innings is complete");
+            if (!innings) {
+                throw new Error("Current innings not found");
             }
 
             const outcome = generateBall();
@@ -53,23 +112,30 @@ const simulateBall = async () => {
                 ...outcome,
             });
 
-            // Persist the event and updated scoreboard together.
             await ball.save({ session });
 
+            // Update the current innings scoreboard.
             innings.runs = updatedScore.runs;
             innings.wickets = updatedScore.wickets;
             innings.legalBalls = updatedScore.legalBalls;
 
             match.lastSeq = seq;
 
-            await match.save({ session });
-
             generatedEvent = ball.toObject();
+
+            // If this delivery completed the innings,
+            // advance immediately within the same transaction.
+            advanceInningsIfComplete(match);
+
+            await match.save({ session });
         });
 
         console.log(
             `Ball #${generatedEvent.seq}: ${generatedEvent.totalRuns} runs`
         );
+
+        // Broadcast only after transaction commits.
+        broadcastBall("demo", generatedEvent);
 
         return generatedEvent;
     } finally {
