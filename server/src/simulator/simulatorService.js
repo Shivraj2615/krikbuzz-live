@@ -6,13 +6,13 @@ import Ball from "../models/Ball.js";
 
 import { generateBall } from "./ballGenerator.js";
 import { calculateScore } from "../services/scoringService.js";
-import { validateBall } from "../utils/ballUtils.js";
+import { scoreCompletedOver } from "../services/predictionService.js";
 
+import { validateBall } from "../utils/ballUtils.js";
 import { broadcastBall } from "../websocket/wsServer.js";
 
 const MAX_LEGAL_BALLS = 120;
 
-// Creates a fresh innings object.
 const createInnings = (inningsNumber, battingTeam, bowlingTeam) => ({
     inningsNumber,
     battingTeam,
@@ -22,7 +22,6 @@ const createInnings = (inningsNumber, battingTeam, bowlingTeam) => ({
     legalBalls: 0,
 });
 
-// Checks whether an innings has ended.
 const isInningsComplete = (innings) => {
     return (
         innings.wickets >= 10 ||
@@ -30,7 +29,6 @@ const isInningsComplete = (innings) => {
     );
 };
 
-// Advances to the next innings or resets the demo cycle.
 const advanceInningsIfComplete = (match) => {
     const innings = match.innings[match.currentInnings - 1];
 
@@ -39,7 +37,6 @@ const advanceInningsIfComplete = (match) => {
     }
 
     if (match.currentInnings === 1) {
-        // Start Australia's second innings.
         match.innings.push(
             createInnings(2, match.teamB, match.teamA)
         );
@@ -48,7 +45,6 @@ const advanceInningsIfComplete = (match) => {
 
         console.log("First innings completed. Second innings started.");
     } else {
-        // Both innings completed. Start a fresh demo cycle.
         match.innings = [
             createInnings(1, match.teamA, match.teamB),
         ];
@@ -58,7 +54,6 @@ const advanceInningsIfComplete = (match) => {
         console.log("Demo match cycle completed. Starting again.");
     }
 
-    // Important: Do not reset match.lastSeq.
     return true;
 };
 
@@ -67,6 +62,7 @@ const simulateBall = async () => {
 
     try {
         let generatedEvent;
+        let completedOver = null;
 
         await session.withTransaction(async () => {
             const match = await Match.findOne({
@@ -78,8 +74,6 @@ const simulateBall = async () => {
                 throw new Error("Live demo match not found");
             }
 
-            // Handles an innings that was already complete
-            // before this simulator tick.
             advanceInningsIfComplete(match);
 
             const inningsIndex = match.currentInnings - 1;
@@ -101,11 +95,14 @@ const simulateBall = async () => {
             const seq = match.lastSeq + 1;
             const legalBallsBeforeDelivery = innings.legalBalls;
 
+            const overNumber =
+                Math.floor(legalBallsBeforeDelivery / 6) + 1;
+
             const ball = new Ball({
                 match: match._id,
                 seq,
                 innings: match.currentInnings,
-                over: Math.floor(legalBallsBeforeDelivery / 6) + 1,
+                over: overNumber,
                 ballInOver: outcome.isLegalDelivery
                     ? (legalBallsBeforeDelivery % 6) + 1
                     : null,
@@ -114,7 +111,6 @@ const simulateBall = async () => {
 
             await ball.save({ session });
 
-            // Update the current innings scoreboard.
             innings.runs = updatedScore.runs;
             innings.wickets = updatedScore.wickets;
             innings.legalBalls = updatedScore.legalBalls;
@@ -123,19 +119,51 @@ const simulateBall = async () => {
 
             generatedEvent = ball.toObject();
 
-            // If this delivery completed the innings,
-            // advance immediately within the same transaction.
+            // Determine whether this over or innings has finished.
+            const inningsCompleted = isInningsComplete(updatedScore);
+
+            const overCompleted =
+                inningsCompleted ||
+                (
+                    outcome.isLegalDelivery &&
+                    updatedScore.legalBalls > 0 &&
+                    updatedScore.legalBalls % 6 === 0
+                );
+
+            if (overCompleted) {
+                completedOver = {
+                    matchId: match._id,
+                    innings: match.currentInnings,
+                    over: overNumber,
+                };
+            }
+
+            // Advance innings after recording the completed over.
             advanceInningsIfComplete(match);
 
             await match.save({ session });
         });
 
+        // Broadcast immediately after the transaction commits.
+        broadcastBall("demo", generatedEvent);
+
         console.log(
             `Ball #${generatedEvent.seq}: ${generatedEvent.totalRuns} runs`
         );
 
-        // Broadcast only after transaction commits.
-        broadcastBall("demo", generatedEvent);
+        // Score predictions outside the match transaction.
+        if (completedOver) {
+            try {
+                const result = await scoreCompletedOver(completedOver);
+
+                console.log("Prediction scoring completed:", result);
+            } catch (error) {
+                console.error(
+                    "Prediction scoring failed:",
+                    error.message
+                );
+            }
+        }
 
         return generatedEvent;
     } finally {
