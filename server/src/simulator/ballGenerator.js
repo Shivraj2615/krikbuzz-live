@@ -1,41 +1,47 @@
-const randomItem = (items) => {
-    return items[Math.floor(Math.random() * items.length)];
+
+const possibleRuns = [0, 0, 0, 1, 1, 1, 2, 2, 3, 4, 4, 6];
+
+const getRandomRuns = () => {
+    return possibleRuns[
+        Math.floor(Math.random() * possibleRuns.length)
+    ];
 };
 
-export const generateBall = () => {
-    const outcome = Math.random();
+export const generateBall = ({ preventWicket = false } = {}) => {
+    const random = Math.random();
 
-    // 5% chance of a wide
-    if (outcome < 0.05) {
-        const extras = randomItem([1, 1, 1, 2]);
-
+    // Wide: 1 extra run, no wicket.
+    if (random < 0.05) {
         return {
             batsmanRuns: 0,
-            extras,
-            totalRuns: extras,
+            extras: 1,
+            totalRuns: 1,
             extraType: "wide",
             isLegalDelivery: false,
             isWicket: false,
+            wicketType: null,
+            playerOut: null,
         };
     }
 
-    // 5% chance of a no-ball
-    if (outcome < 0.10) {
-        const batsmanRuns = randomItem([0, 0, 1, 2, 4, 6]);
-        const extras = 1;
+    // No-ball: batter can score runs, plus 1 extra.
+    if (random < 0.10) {
+        const batsmanRuns = getRandomRuns();
 
         return {
             batsmanRuns,
-            extras,
-            totalRuns: batsmanRuns + extras,
+            extras: 1,
+            totalRuns: batsmanRuns + 1,
             extraType: "no-ball",
             isLegalDelivery: false,
             isWicket: false,
+            wicketType: null,
+            playerOut: null,
         };
     }
 
-    // 4% chance of a wicket on a legal delivery
-    if (outcome < 0.14) {
+    // Wicket only when not prevented by the previous no-ball.
+    if (!preventWicket && random < 0.14) {
         return {
             batsmanRuns: 0,
             extras: 0,
@@ -48,8 +54,8 @@ export const generateBall = () => {
         };
     }
 
-    // Normal legal delivery
-    const batsmanRuns = randomItem([0, 0, 0, 1, 1, 1, 2, 2, 3, 4, 4, 6]);
+    // Normal legal delivery.
+    const batsmanRuns = getRandomRuns();
 
     return {
         batsmanRuns,
@@ -58,5 +64,7 @@ export const generateBall = () => {
         extraType: "none",
         isLegalDelivery: true,
         isWicket: false,
+        wicketType: null,
+        playerOut: null,
     };
 };

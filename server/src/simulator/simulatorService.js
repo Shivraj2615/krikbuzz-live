@@ -83,7 +83,16 @@ const simulateBall = async () => {
                 throw new Error("Current innings not found");
             }
 
-            const outcome = generateBall();
+            const previousBall = await Ball.findOne({
+                match: match._id,
+                innings: match.currentInnings,
+            })
+                .sort({ seq: -1 })
+                .session(session);
+
+            const preventWicket = previousBall?.extraType === "no-ball";
+
+            const outcome = generateBall({ preventWicket });
 
             validateBall(outcome);
 
