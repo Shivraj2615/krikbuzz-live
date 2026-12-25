@@ -62,6 +62,11 @@ const matchSchema = new mongoose.Schema(
             type: Number,
             default: 0,
         },
+        matchCycle: {
+            type: Number,
+            default: 1,
+            min: 1,
+        },
     },
     { timestamps: true }
 );

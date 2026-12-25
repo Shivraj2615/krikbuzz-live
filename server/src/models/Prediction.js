@@ -15,6 +15,12 @@ const predictionSchema = new mongoose.Schema(
             required: true,
         },
 
+        matchCycle: {
+            type: Number,
+            required: true,
+            min: 1,
+        },
+
         innings: {
             type: Number,
             required: true,
@@ -25,8 +31,8 @@ const predictionSchema = new mongoose.Schema(
         over: {
             type: Number,
             required: true,
-            min: 1,
-            max: 20,
+            min: 0,
+            max: 19,
         },
 
         bucket: {
@@ -61,6 +67,7 @@ predictionSchema.index(
     {
         user: 1,
         match: 1,
+        matchCycle: 1,
         innings: 1,
         over: 1,
     },

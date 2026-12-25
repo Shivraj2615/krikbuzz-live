@@ -24,12 +24,14 @@ const calculatePoints = (predictedBucket, actualBucket) => {
 
 export const scoreCompletedOver = async ({
     matchId,
+    matchCycle,
     innings,
     over,
 }) => {
     // 1. Find all deliveries in this over
     const balls = await Ball.find({
         match: matchId,
+        matchCycle,
         innings,
         over,
     }).lean();
@@ -50,6 +52,7 @@ export const scoreCompletedOver = async ({
     // 4. Find pending predictions
     const predictions = await Prediction.find({
         match: matchId,
+        matchCycle,
         innings,
         over,
         status: "pending",

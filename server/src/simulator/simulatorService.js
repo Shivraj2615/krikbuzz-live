@@ -10,6 +10,7 @@ import { scoreCompletedOver } from "../services/predictionService.js";
 
 import { validateBall } from "../utils/ballUtils.js";
 import { broadcastBall } from "../websocket/wsServer.js";
+import { processBallCommentary } from "../services/ai/commentaryWorker.js";
 
 const MAX_LEGAL_BALLS = 120;
 
@@ -50,8 +51,11 @@ const advanceInningsIfComplete = (match) => {
         ];
 
         match.currentInnings = 1;
+        match.matchCycle += 1;
 
-        console.log("Demo match cycle completed. Starting again.");
+        console.log(
+            `Demo match cycle ${match.matchCycle - 1} completed. Starting cycle ${match.matchCycle}.`
+        );
     }
 
     return true;
@@ -85,6 +89,7 @@ const simulateBall = async () => {
 
             const previousBall = await Ball.findOne({
                 match: match._id,
+                matchCycle: match.matchCycle,
                 innings: match.currentInnings,
             })
                 .sort({ seq: -1 })
@@ -105,10 +110,13 @@ const simulateBall = async () => {
             const legalBallsBeforeDelivery = innings.legalBalls;
 
             const overNumber =
-                Math.floor(legalBallsBeforeDelivery / 6) + 1;
+                Math.floor(legalBallsBeforeDelivery / 6);
+
+            const currentCycle = match.matchCycle;
 
             const ball = new Ball({
                 match: match._id,
+                matchCycle: currentCycle,
                 seq,
                 innings: match.currentInnings,
                 over: overNumber,
@@ -142,6 +150,7 @@ const simulateBall = async () => {
             if (overCompleted) {
                 completedOver = {
                     matchId: match._id,
+                    matchCycle: currentCycle,
                     innings: match.currentInnings,
                     over: overNumber,
                 };
@@ -159,6 +168,9 @@ const simulateBall = async () => {
         console.log(
             `Ball #${generatedEvent.seq}: ${generatedEvent.totalRuns} runs`
         );
+
+        // Generate AI commentary without blocking the simulator.
+        processBallCommentary(generatedEvent._id);
 
         // Score predictions outside the match transaction.
         if (completedOver) {

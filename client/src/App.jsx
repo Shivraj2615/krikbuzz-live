@@ -6,6 +6,8 @@ import {
   Navigate,
 } from "react-router-dom";
 
+import "./App.css"
+
 import AppLayout from "./components/layout/AppLayout";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 
@@ -13,17 +15,19 @@ import MatchCentre from "./pages/MatchCentre";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Leaderboard from "./pages/Leaderboard";
+import MyPredictions from "./pages/MyPredictions";
 
-function MyPredictions() {
-  return (
-    <ProtectedRoute>
-      <div className="page-container">
-        <h2>My Predictions</h2>
-        <p>Your prediction history is available in the Match Centre.</p>
-      </div>
-    </ProtectedRoute>
-  );
-}
+import "./styles/navbar.css";
+import "./styles/home.css";
+import "./styles/auth.css";
+import "./styles/match.css";
+import "./styles/ball-feed.css";
+import "./styles/predictions.css";
+import "./styles/leatherboard.css";
+import "./styles/my-predictions.css";
+import "./styles/ask-ai.css";
+import "./styles/chat.css";
+import "./styles/match-tabs.css";
 
 function App() {
   return (
@@ -38,7 +42,11 @@ function App() {
 
           <Route
             path="/my-predictions"
-            element={<MyPredictions />}
+            element={
+              <ProtectedRoute>
+                <MyPredictions />
+              </ProtectedRoute>
+            }
           />
 
           <Route
@@ -46,7 +54,10 @@ function App() {
             element={<Leaderboard />}
           />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
         </Routes>
       </AppLayout>
     </BrowserRouter>

@@ -3,6 +3,8 @@ import cors from "cors";
 
 import authRoutes from "./routes/authRoutes.js";
 import matchRoutes from "./routes/matchRoutes.js";
+import chatRoutes from "./routes/chatRoutes.js";
+import askMatchRoutes from "./routes/askMatchRoutes.js";
 
 import { protect, adminOnly } from "./middlewares/authMiddleware.js";
 
@@ -13,6 +15,8 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/matches", matchRoutes);
+app.use("/api/matches", chatRoutes);
+app.use("/api/matches", askMatchRoutes);
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({

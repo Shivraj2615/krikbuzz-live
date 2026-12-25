@@ -1,0 +1,108 @@
+/* ========================================
+   MY PREDICTIONS PAGE
+======================================== */
+
+.my-predictions-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.page-heading h1 {
+    margin-bottom: 6px;
+}
+
+.page-heading p {
+    color: var(--text-secondary);
+}
+
+/* Summary cards */
+
+.prediction-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.prediction-summary-grid .card {
+    padding: 20px;
+}
+
+.prediction-summary-grid span {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.prediction-summary-grid h2 {
+    margin-top: 10px;
+    font-size: 28px;
+}
+
+/* History section */
+
+.prediction-history-card {
+    padding: 24px;
+}
+
+.prediction-history-card>h2 {
+    margin-bottom: 20px;
+}
+
+.prediction-history-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.prediction-empty {
+    padding: 32px 12px;
+    text-align: center;
+}
+
+.prediction-empty p {
+    margin-top: 8px;
+    color: var(--text-secondary);
+}
+
+.prediction-history-details span {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .prediction-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .page-heading {
+        align-items: flex-start;
+    }
+
+    .prediction-summary-grid {
+        gap: 10px;
+    }
+
+    .prediction-summary-grid .card {
+        padding: 14px;
+    }
+
+    .prediction-summary-grid h2 {
+        font-size: 23px;
+    }
+
+    .prediction-history-card {
+        padding: 16px;
+    }
+}

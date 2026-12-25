@@ -43,13 +43,22 @@ export function initializeWebSocketServer(httpServer) {
                 return;
             }
 
+            const currentCycle = match.matchCycle;
+            const latestSeq = match.lastSeq;
+
+            // If the client's sequence is ahead of the server,
+            // synchronize from the server's latest sequence.
+            const effectiveSince = Math.min(sinceSeq, latestSeq);
+
             console.log(
                 `WebSocket connected: match=${matchId}, since=${sinceSeq}`
             );
 
             // Save connection information for later broadcasting
             socket.matchId = matchId;
-            socket.lastSentSeq = sinceSeq;
+
+            socket.lastSentSeq = effectiveSince;
+            socket.matchCycle = currentCycle;
 
             socket.replaying = true;
             socket.pendingEvents = [];
@@ -60,7 +69,8 @@ export function initializeWebSocketServer(httpServer) {
 
                 const historicalBalls = await Ball.find({
                     match: match._id,
-                    seq: { $gt: sinceSeq },
+                    matchCycle: currentCycle,
+                    seq: { $gt: effectiveSince },
                 })
                     .sort({ seq: 1 })
                     .lean();
@@ -100,9 +110,14 @@ export function initializeWebSocketServer(httpServer) {
                 JSON.stringify({
                     type: "connected",
                     matchId,
-                    since: sinceSeq,
+                    matchCycle: currentCycle,
+                    requestedSince: sinceSeq,
+                    since: effectiveSince,
+                    latestSeq,
+                    resynchronized: sinceSeq > latestSeq,
                 })
             );
+
         } catch (error) {
             console.error("WebSocket connection error:", error);
             socket.close(1011, "Internal server error");
@@ -135,6 +150,41 @@ export function broadcastBall(matchId, ball) {
     }
 }
 
+
+export const broadcastChat = (matchId, chatMessage) => {
+    if (!wss) return;
+
+    wss.clients.forEach((socket) => {
+        if (
+            socket.readyState === 1 &&
+            socket.matchId === matchId
+        ) {
+            socket.send(
+                JSON.stringify({
+                    type: "chat",
+                    chat: chatMessage,
+                })
+            );
+        }
+    });
+};
+
+export const broadcastCommentary = (matchId, ball) => {
+    if (!wss) return;
+
+    wss.clients.forEach((socket) => {
+        if (socket.readyState === 1 && socket.matchId === matchId) {
+            socket.send(
+                JSON.stringify({
+                    type: "commentary_updated",
+                    seq: ball.seq,
+                    commentary: ball.commentary,
+                })
+            );
+        }
+    });
+};
+
 function sendBall(socket, ball) {
     // Ignore already delivered events
     if (ball.seq <= socket.lastSentSeq) {
@@ -153,6 +203,7 @@ function sendBall(socket, ball) {
     );
 
     socket.lastSentSeq = ball.seq;
+    socket.matchCycle = ball.matchCycle;
 }
 
 

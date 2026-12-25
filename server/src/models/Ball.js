@@ -7,6 +7,11 @@ const ballSchema = new mongoose.Schema(
             ref: "Match",
             required: true,
         },
+        matchCycle: {
+            type: Number,
+            required: true,
+            default: 1,
+        },
         seq: {
             type: Number,
             required: true,
@@ -69,6 +74,8 @@ ballSchema.index({ match: 1, seq: 1 }, { unique: true });
 
 // Useful for retrieving a particular innings in delivery order.
 ballSchema.index({ match: 1, innings: 1, seq: 1 });
+
+ballSchema.index({ match: 1, matchCycle: 1, seq: 1, });
 
 const Ball = mongoose.model("Ball", ballSchema);
 

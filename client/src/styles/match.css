@@ -1,0 +1,145 @@
+/* ========================================
+   MATCH CENTRE
+======================================== */
+
+.match-page-heading {
+    margin-bottom: 30px;
+}
+
+.match-page-heading h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+/* ========================================
+   REUSABLE CARD
+======================================== */
+
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+/* ========================================
+   SCOREBOARD
+======================================== */
+
+.scoreboard {
+    background: linear-gradient(135deg, #142b25, #111827 75%);
+    border: 1px solid #28513d;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.scoreboard-header,
+.scoreboard-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.scoreboard-header {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.scoreboard-teams {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    text-align: center;
+    padding: 35px 0;
+}
+
+.scoreboard-team h2 {
+    color: var(--text-secondary);
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.team-score {
+    font-size: clamp(32px, 5vw, 44px);
+    margin: 10px 0 5px;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.team-overs {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.current-innings-label {
+    color: #4ade80;
+    font-weight: 600;
+}
+
+.yet-to-bat {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.scoreboard-footer {
+    border-top: 1px solid #334155;
+    padding-top: 16px;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+.scoreboard-footer strong {
+    color: #4ade80;
+    font-size: 16px;
+}
+
+/* ========================================
+   MATCH CONTENT LAYOUT
+======================================== */
+
+.match-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(230px, 1fr);
+    gap: 22px;
+}
+
+/* ========================================
+   RESPONSIVE MATCH CENTRE
+======================================== */
+
+@media (max-width: 700px) {
+    .match-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .scoreboard {
+        padding: 20px 15px;
+    }
+
+    .card {
+        padding: 19px;
+    }
+}
+
+@media (max-width: 480px) {
+    .scoreboard {
+        padding: 18px;
+    }
+
+    .scoreboard-teams {
+        gap: 10px;
+        padding: 25px 0;
+    }
+
+    .scoreboard-team h2 {
+        font-size: 13px;
+    }
+
+    .team-score {
+        font-size: 30px;
+    }
+}

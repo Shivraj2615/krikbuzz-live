@@ -13,8 +13,8 @@ export const createPrediction = async (req, res) => {
             !Number.isInteger(innings) ||
             !Number.isInteger(over) ||
             ![1, 2].includes(innings) ||
-            over < 1 ||
-            over > 20 ||
+            over < 0 ||
+            over > 19 ||
             !["0-5", "6-10", "11+"].includes(bucket)
         ) {
             return res.status(400).json({
@@ -56,7 +56,7 @@ export const createPrediction = async (req, res) => {
 
         // 4. Determine the current over
         const currentOver =
-            Math.floor(currentInnings.legalBalls / 6) + 1;
+            Math.floor(currentInnings.legalBalls / 6);
 
         if (over !== currentOver) {
             return res.status(400).json({
@@ -68,6 +68,7 @@ export const createPrediction = async (req, res) => {
         // This also catches wides and no-balls.
         const overStarted = await Ball.exists({
             match: match._id,
+            matchCycle: match.matchCycle,
             innings,
             over,
         });
@@ -84,6 +85,7 @@ export const createPrediction = async (req, res) => {
         const prediction = await Prediction.create({
             user: userId,
             match: match._id,
+            matchCycle: match.matchCycle,
             innings,
             over,
             bucket,
@@ -128,7 +130,7 @@ export const getMyPredictions = async (req, res) => {
             match: match._id,
             user: userId,
         })
-            .sort({ innings: 1, over: 1 })
+            .sort({ matchCycle: -1, innings: 1, over: 1 })
             .lean();
 
         const totalPoints = predictions.reduce(
@@ -138,6 +140,7 @@ export const getMyPredictions = async (req, res) => {
 
         return res.status(200).json({
             matchId: id,
+            currentMatchCycle: match.matchCycle,
             totalPredictions: predictions.length,
             scoredPredictions: predictions.filter(
                 (prediction) => prediction.status === "scored"

@@ -13,6 +13,7 @@ export const getMatches = async (req, res) => {
 
         const formattedMatches = matches.map((match) => ({
             id: match.matchKey,
+            matchCycle: match.matchCycle,
             teamA: match.teamA,
             teamB: match.teamB,
             status: match.status,
@@ -82,6 +83,7 @@ export const getMatchBalls = async (req, res) => {
         // Retrieve all events after the requested sequence
         const balls = await Ball.find({
             match: match._id,
+            matchCycle: match.matchCycle,
             seq: { $gt: sinceSeq },
         })
             .sort({ seq: 1 })
@@ -89,12 +91,14 @@ export const getMatchBalls = async (req, res) => {
 
         return res.status(200).json({
             matchId: match.matchKey,
+            matchCycle: match.matchCycle,
             requestedSince: sinceSeq,
             latestSeq: match.lastSeq,
             count: balls.length,
             balls: balls.map((ball) => ({
                 seq: ball.seq,
                 innings: ball.innings,
+                matchCycle: ball.matchCycle,
                 over: ball.over,
                 ballInOver: ball.ballInOver,
                 batsmanRuns: ball.batsmanRuns,

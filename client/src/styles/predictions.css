@@ -1,0 +1,195 @@
+/* ========================================
+   PREDICTION PANEL
+======================================== */
+
+.prediction-panel {
+    margin-bottom: 25px;
+}
+
+.prediction-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.prediction-heading h3 {
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.prediction-heading p {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.prediction-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #1e293b;
+    color: #4ade80;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Prediction information */
+
+.prediction-info {
+    display: flex;
+    gap: 35px;
+    margin: 22px 0;
+}
+
+.prediction-info div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.prediction-info span {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.prediction-info strong {
+    font-size: 18px;
+}
+
+/* Prediction options */
+
+.prediction-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.prediction-option {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.prediction-option.selected {
+    border-color: var(--accent);
+    background: #14532d;
+    color: #4ade80;
+}
+
+/* Submit button */
+
+.prediction-submit {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #052e16;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.prediction-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Locked and result states */
+
+.prediction-locked,
+.prediction-result {
+    padding: 18px;
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    text-align: center;
+}
+
+.prediction-result h2 {
+    font-size: 26px;
+    margin: 8px 0;
+}
+
+.prediction-result span {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.prediction-success {
+    color: #4ade80;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.prediction-error {
+    color: var(--danger);
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+/* ========================================
+   PREDICTION HISTORY
+======================================== */
+
+.prediction-history {
+    margin-top: 25px;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+}
+
+.prediction-history h3 {
+    margin-bottom: 15px;
+}
+
+.prediction-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.prediction-history-item p,
+.prediction-history-points span {
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.prediction-history-points {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+}
+
+.prediction-history-points strong {
+    color: #4ade80;
+}
+
+/* ========================================
+   RESPONSIVE PREDICTIONS
+======================================== */
+
+@media (max-width: 480px) {
+    .prediction-heading {
+        align-items: flex-start;
+    }
+
+    .prediction-options {
+        gap: 8px;
+    }
+
+    .prediction-option {
+        padding: 12px 5px;
+    }
+
+    .prediction-history-item {
+        align-items: flex-start;
+    }
+}
