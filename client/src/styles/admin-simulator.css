@@ -1,0 +1,344 @@
+/* ========================================
+   ADMIN SIMULATOR
+======================================== */
+
+.admin-simulator {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+/* Page heading */
+
+.admin-page-heading {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    margin-bottom: 35px;
+}
+
+.admin-heading-icon {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 15px;
+    background: rgba(34, 197, 94, 0.12);
+    color: var(--accent);
+}
+
+.admin-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: var(--accent);
+}
+
+.admin-page-heading h1 {
+    font-size: 28px;
+    font-weight: 750;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+
+.admin-page-heading p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Simulator card */
+
+.simulator-card {
+    padding: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.simulator-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.simulator-card-top h2 {
+    color: var(--text-primary);
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.simulator-card-top h2 span {
+    color: var(--text-secondary);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.simulator-card-top p {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.simulator-live-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 20px;
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.simulator-live-badge span {
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: simulator-pulse 1.5s infinite;
+}
+
+@keyframes simulator-pulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+.simulator-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 25px 0;
+}
+
+/* Manual generation info */
+
+.simulator-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    margin-bottom: 23px;
+}
+
+.simulator-info-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--accent);
+}
+
+.simulator-info h3 {
+    color: var(--text-primary);
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.simulator-info p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* Generate button */
+
+.generate-ball-btn {
+    width: 100%;
+    min-height: 49px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    border: none;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #052e16;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.generate-ball-btn:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+.generate-ball-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.simulator-spin {
+    animation: simulator-rotate 1s linear infinite;
+}
+
+@keyframes simulator-rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Error state */
+
+.simulator-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 13px;
+    border-radius: 9px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #f87171;
+    font-size: 13px;
+}
+
+/* Generated result */
+
+.simulator-result {
+    margin-top: 24px;
+    padding: 19px;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    border-radius: 13px;
+    background: rgba(34, 197, 94, 0.045);
+}
+
+.result-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.result-success-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(34, 197, 94, 0.13);
+    color: var(--accent);
+}
+
+.result-heading h3 {
+    color: var(--text-primary);
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.result-heading p {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.result-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 13px;
+    border-radius: 10px;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+}
+
+.result-stat svg {
+    color: var(--accent);
+}
+
+.result-stat span {
+    font-size: 11px;
+}
+
+.result-stat strong {
+    color: var(--text-primary);
+    font-size: 17px;
+}
+
+.result-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 17px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.wicket-result {
+    color: #f87171;
+    font-weight: 700;
+}
+
+/* Information note */
+
+.admin-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+}
+
+.admin-note svg {
+    flex-shrink: 0;
+    color: var(--accent);
+}
+
+.admin-note p {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 600px) {
+    .admin-page-heading {
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .admin-heading-icon {
+        width: 46px;
+        height: 46px;
+    }
+
+    .admin-page-heading h1 {
+        font-size: 23px;
+    }
+
+    .simulator-card {
+        padding: 19px;
+    }
+
+    .simulator-card-top h2 {
+        font-size: 20px;
+    }
+
+    .result-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

@@ -17,6 +17,9 @@ import Signup from "./pages/Signup";
 import Leaderboard from "./pages/Leaderboard";
 import MyPredictions from "./pages/MyPredictions";
 
+import AdminRoute from "./components/common/AdminRoute";
+import AdminSimulator from "./pages/AdminSimulator";
+
 import "./styles/navbar.css";
 import "./styles/home.css";
 import "./styles/auth.css";
@@ -28,6 +31,7 @@ import "./styles/my-predictions.css";
 import "./styles/ask-ai.css";
 import "./styles/chat.css";
 import "./styles/match-tabs.css";
+import "./styles/admin-simulator.css";
 
 function App() {
   return (
@@ -52,6 +56,15 @@ function App() {
           <Route
             path="/leaderboard"
             element={<Leaderboard />}
+          />
+
+          <Route
+            path="/admin/simulator"
+            element={
+              <AdminRoute>
+                <AdminSimulator />
+              </AdminRoute>
+            }
           />
 
           <Route

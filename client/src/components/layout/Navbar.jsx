@@ -8,6 +8,7 @@ import {
     UserCircle,
     Menu,
     X,
+    Settings,
 } from "lucide-react";
 
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -60,6 +61,13 @@ function Navbar() {
                 {isAuthenticated && (
                     <NavLink to="/my-predictions" onClick={closeMenu}>
                         My Predictions
+                    </NavLink>
+                )}
+
+                {user?.role === "admin" && (
+                    <NavLink to="/admin/simulator" onClick={closeMenu}>
+                        <Settings size={16} />
+                        Admin Simulator
                     </NavLink>
                 )}
             </nav>

@@ -192,7 +192,16 @@ const simulateBall = async (matchKey = "demo") => {
     }
 };
 
+
+let simulatorStopFunction = null;
+
 export const startSimulator = () => {
+    // Prevent multiple automatic simulation loops.
+    if (simulatorStopFunction) {
+        console.log("Simulator is already running");
+        return simulatorStopFunction;
+    }
+
     console.log("Cricket simulator started");
 
     let stopped = false;
@@ -212,13 +221,19 @@ export const startSimulator = () => {
         }
     };
 
-    tick();
+    simulatorStopFunction = () => {
+        if (stopped) return;
 
-    return () => {
         stopped = true;
         clearTimeout(timer);
+        simulatorStopFunction = null;
+
         console.log("Cricket simulator stopped");
     };
+
+    tick();
+
+    return simulatorStopFunction;
 };
 
 export { simulateBall };

@@ -77,6 +77,9 @@ ballSchema.index({ match: 1, innings: 1, seq: 1 });
 
 ballSchema.index({ match: 1, matchCycle: 1, seq: 1, });
 
+// Automatically delete ball records older than 3 days (72 hours).
+ballSchema.index({ createdAt: 1 }, { expireAfterSeconds: 259200 });
+
 const Ball = mongoose.model("Ball", ballSchema);
 
 export default Ball;
