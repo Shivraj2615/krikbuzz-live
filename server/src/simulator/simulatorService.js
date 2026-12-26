@@ -61,7 +61,7 @@ const advanceInningsIfComplete = (match) => {
     return true;
 };
 
-const simulateBall = async () => {
+const simulateBall = async (matchKey = "demo") => {
     const session = await mongoose.startSession();
 
     try {
@@ -70,7 +70,7 @@ const simulateBall = async () => {
 
         await session.withTransaction(async () => {
             const match = await Match.findOne({
-                matchKey: "demo",
+                matchKey,
                 status: "live",
             }).session(session);
 
@@ -220,3 +220,5 @@ export const startSimulator = () => {
         console.log("Cricket simulator stopped");
     };
 };
+
+export { simulateBall };

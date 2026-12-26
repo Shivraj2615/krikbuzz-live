@@ -20,10 +20,6 @@ const startServer = async () => {
 
         startSimulator();
 
-        // app.listen(PORT, () => {
-        //     console.log(`Krikbuzz server running on port ${PORT}`);
-        // });
-
         const httpServer = createServer(app);
 
         initializeWebSocketServer(httpServer);
