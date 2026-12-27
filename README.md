@@ -55,18 +55,18 @@ delivery for the demo match.
 -   Admin-only endpoint and UI for manually generating a demo-match
     delivery.
 
-## Technology stack
+## Technology Stack
 
-  Area             Technology
-  ---------------- ---------------------------
-  Frontend         React, Vite, React Router
-  Styling and UI   CSS, Lucide React
-  Backend          Node.js, Express
-  Database         MongoDB, Mongoose
-  Live updates     WebSocket (`ws`)
-  Authentication   JWT, bcrypt
-  AI               Google Gemini and Groq
-  API client       Axios
+| Area | Technology |
+|---|---|
+| Frontend | React, Vite, React Router |
+| Styling and UI | CSS, Lucide React |
+| Backend | Node.js, Express |
+| Database | MongoDB, Mongoose |
+| Live Updates | WebSocket (`ws`) |
+| Authentication | JWT, bcrypt |
+| AI | Google Gemini and Groq |
+| API Client | Axios |
 
 ## Repository layout
 
@@ -182,47 +182,23 @@ Open the local URL printed by Vite in your terminal.
 > The exact npm scripts are defined in `client/package.json` and
 > `server/package.json`.
 
-## API overview
+## API Overview
 
 All HTTP endpoints are served under `/api`.
 
-  -----------------------------------------------------------------------------------------------
-  Method            Endpoint                           Purpose           Access
-  ----------------- ---------------------------------- ----------------- ------------------------
-  GET               `/health`                          Health check      Public
-
-  POST              `/auth/signup`                     Create a fan      Public
-                                                       account           
-
-  POST              `/auth/login`                      Log in            Public
-
-  GET               `/matches`                         List matches and  Public
-                                                       current innings   
-                                                       scores            
-
-  GET               `/matches/:id/balls?since=<seq>`   Fetch balls after Public
-                                                       a sequence number 
-
-  GET               `/matches/:id/leaderboard`         Get the match     Public
-                                                       leaderboard       
-
-  POST              `/matches/:id/predictions`         Submit an over    Authenticated
-                                                       prediction        
-
-  GET               `/matches/:id/predictions/me`      Get the signed-in Authenticated
-                                                       user's            
-                                                       predictions       
-
-  POST              `/matches/:id/chat`                Submit a          Authenticated
-                                                       moderated chat    
-                                                       message           
-
-  POST              `/matches/:id/ask`                 Ask a question    As
-                                                       about the match   implemented/configured
-
-  POST              `/matches/:id/simulate`            Manually generate Admin
-                                                       one delivery      
-  -----------------------------------------------------------------------------------------------
+| Method | Endpoint | Purpose | Access |
+|---|---|---|---|
+| GET | `/health` | Health check | Public |
+| POST | `/auth/signup` | Create a fan account | Public |
+| POST | `/auth/login` | Log in | Public |
+| GET | `/matches` | List matches and current scores | Public |
+| GET | `/matches/:id/balls?since=<seq>` | Fetch balls after a sequence number | Public |
+| GET | `/matches/:id/leaderboard` | Get the match leaderboard | Public |
+| POST | `/matches/:id/predictions` | Submit an over prediction | Authenticated |
+| GET | `/matches/:id/predictions/me` | Get personal predictions | Authenticated |
+| POST | `/matches/:id/chat` | Submit a moderated chat message | Authenticated |
+| POST | `/matches/:id/ask` | Ask a question about the match | As implemented |
+| POST | `/matches/:id/simulate` | Manually generate one delivery | Admin |
 
 The WebSocket endpoint is
 `/ws?matchId=<match-id>&since=<last-sequence>`. Ball messages include a
